@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // First-party GoatCounter (/m/v1.js, /m/e) lives outside this app: never cache analytics.
+  if (url.pathname.startsWith('/m/')) return;
 
   // Network-First for HTML navigation so deployed updates apply immediately when online
   if (event.request.mode === 'navigate') {
