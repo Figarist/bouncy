@@ -3606,3 +3606,13 @@ body.light-room .big-timer-digits {
     display: none !important;
   }
 }
+
+/* WP6 A11y contrast fixes */
+.sr-seo-guide a {
+  color: var(--ink);
+}
+
+#jar-class-label {
+  color: var(--ink) !important;
+  border-bottom: 2px solid var(--jar-class-color, var(--accent));
+}
