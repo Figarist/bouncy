@@ -494,13 +494,13 @@ export class HUD {
    * @param {string} title
    * @param {string} detail
    */
-  showMicStatusToast(title, detail) {
+  showMicStatusToast(title, detail, iconHtml = iconMic(false)) {
     document.querySelector('.bg-paused-toast')?.remove();
     const toast = document.createElement('div');
     toast.className = 'update-toast bg-paused-toast';
     toast.setAttribute('role', 'status');
     toast.innerHTML = `
-      <span class="bg-paused-toast-icon">${iconMic(false)}</span>
+      <span class="bg-paused-toast-icon">${iconHtml}</span>
       <span class="update-toast-text"><strong>${escapeHtml(title)}</strong> ${escapeHtml(detail)}</span>
       <button class="update-toast-close" type="button" aria-label="${escapeHtml(t('closeBtn'))}">${iconClose()}</button>
     `;

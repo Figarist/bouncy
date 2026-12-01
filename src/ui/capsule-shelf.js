@@ -54,7 +54,7 @@ export function openCapsuleShelf({ className, bitmask, onRestoreCode, opener = n
       <div class="capsule-grid">${slots}</div>
       <div class="capsule-code-row">
         <span>${escapeHtml(t('capsuleClassCode'))} <strong>${code}</strong></span>
-        <input type="text" id="capsule-restore-input" maxlength="8" placeholder="${escapeHtml(t('capsuleRestorePlaceholder'))}" />
+        <input type="text" id="capsule-restore-input" maxlength="8" placeholder="${escapeHtml(t('capsuleRestorePlaceholder'))}" aria-label="${escapeHtml(t('capsuleRestorePlaceholder'))}" />
         <button type="button" id="btn-restore-code">${escapeHtml(t('capsuleRestoreBtn'))}</button>
         <span id="capsule-restore-error" class="capsule-restore-error" role="alert"></span>
       </div>
