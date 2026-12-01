@@ -38,7 +38,7 @@ import { getOpenPopover } from './ui/popover.js';
 import { HotkeyManager } from './ui/hotkeys.js';
 import { SetupWizard } from './ui/setup-wizard.js';
 import { IntroOverlay } from './ui/intro.js';
-import { iconLab } from './ui/icons.js';
+import { iconLab, iconStar } from './ui/icons.js';
 import { initServiceWorker } from './ui/update-notice.js';
 import { TabIndicator } from './ui/tab-indicator.js';
 import { setLanguage, t, SUPPORTED_LANGS } from './ui/i18n.js';
@@ -744,9 +744,9 @@ class GameApp {
     const foundMsg = t('capsuleFoundBody', { n: nextIdx + 1, count: found });
     if (found > 0 && found % 5 === 0) {
       const backupMsg = t('capsuleBackupBody', { count: found, code: encodeClassCode(SLEEPERS_SET_ID, newMask) });
-      this.hud.showMicStatusToast(t('capsuleFoundTitle'), `${foundMsg} · ${backupMsg}`);
+      this.hud.showMicStatusToast(t('capsuleFoundTitle'), `${foundMsg} · ${backupMsg}`, iconStar(true));
     } else {
-      this.hud.showMicStatusToast(t('capsuleFoundTitle'), foundMsg);
+      this.hud.showMicStatusToast(t('capsuleFoundTitle'), foundMsg, iconStar(true));
     }
   }
 
