@@ -29,7 +29,7 @@ export function renderLangDropdown(activeLang, extraClass = '', id = '') {
         class="lang-dropdown-btn"
         aria-haspopup="menu"
         aria-expanded="false"
-        aria-label="${label}"
+        aria-label="${label}: ${escapeHtml(code)}"
       >
         <span aria-hidden="true">🌐</span>
         <span class="lang-dropdown-code">${escapeHtml(code)}</span>

@@ -37,7 +37,7 @@ export class SensitivityMeter {
         <span class="panel-card-title">${titleText}</span>
         <span class="slider-val" id="sm-val">${sensitivityLabel(this.sensitivity)}</span>
       </div>
-      <input type="range" class="slider" id="sm-slider" min="-25" max="25" step="1" value="${this.sensitivity}">
+      <input type="range" class="slider" id="sm-slider" min="-25" max="25" step="1" value="${this.sensitivity}" aria-label="${t(this.titleKey)}">
       <div class="slider-hints">
         <span>${t('sensHintCalm')}</span>
         <span>${t('sensHintNormal')}</span>
