@@ -5,6 +5,13 @@ import { MicrophoneInput } from './audio/mic.js';
 import { sfx } from './audio/sfx.js';
 import { ZoneStateMachine } from './game/zones.js';
 import { StarManager, shouldAwardRewards } from './game/stars.js';
+import {
+  CAPSULE_INTERVAL_STARS,
+  SLEEPERS_SET_ID,
+  countFound,
+  drawSleeper,
+  encodeClassCode,
+} from './game/capsules.js';
 import { SessionManager } from './game/session.js';
 import {
   StorageManager,
@@ -97,6 +104,7 @@ class GameApp {
       goldenComboSeconds: CONFIG.stars.goldenComboSeconds,
       initialStars: classData.stars,
       goal: classData.goal,
+      drainOnRed: this.state.settings.drainOnRed ?? true,
     });
 
     this.zones = new ZoneStateMachine({
@@ -563,6 +571,28 @@ class GameApp {
       onToggleDemo: () => {
         this.toggleDemoMode();
       },
+      onDrainOnRed: (enabled) => {
+        this.state.settings.drainOnRed = enabled;
+        this.stars.drainOnRed = enabled;
+        this.saveState();
+      },
+      onOpenShelf: async (opener) => {
+        const { openCapsuleShelf } = await import('./ui/capsule-shelf.js');
+        const cName = this.state.activeClass;
+        const cData = this.state.classes[cName];
+        const bitmask = cData?.collection?.[SLEEPERS_SET_ID] || 0;
+        openCapsuleShelf({
+          className: cName,
+          bitmask,
+          opener,
+          onRestoreCode: (mergedMask) => {
+            if (!cData) return;
+            cData.collection = cData.collection || {};
+            cData.collection[SLEEPERS_SET_ID] = mergedMask;
+            this.saveState();
+          },
+        });
+      },
     };
   }
 
@@ -688,9 +718,36 @@ class GameApp {
     const cData = this.state.classes[this.state.activeClass];
     if (cData) {
       cData.totalStars = (cData.totalStars || 0) + 1;
+      this.maybeAwardCapsule(cData);
     }
     this.saveClassStars();
     this.deliverStarFeedback();
+  }
+
+  maybeAwardCapsule(cData) {
+    if (!cData || this.demoMode) return;
+    const theme = this.state.settings.theme;
+    if (theme === 'craft' || theme === 'blox') return;
+    const owed = Math.floor((cData.totalStars || 0) / CAPSULE_INTERVAL_STARS) - (cData.capsulesGranted || 0);
+    if (owed <= 0) return;
+
+    cData.capsulesGranted = (cData.capsulesGranted || 0) + 1;
+    cData.collection = cData.collection || {};
+    const prevMask = cData.collection[SLEEPERS_SET_ID] || 0;
+    const nextIdx = drawSleeper(prevMask);
+    if (nextIdx === null) return;
+
+    const newMask = (prevMask | (1 << nextIdx)) >>> 0;
+    cData.collection[SLEEPERS_SET_ID] = newMask;
+    const found = countFound(newMask);
+
+    const foundMsg = t('capsuleFoundBody', { n: nextIdx + 1, count: found });
+    if (found > 0 && found % 5 === 0) {
+      const backupMsg = t('capsuleBackupBody', { count: found, code: encodeClassCode(SLEEPERS_SET_ID, newMask) });
+      this.hud.showMicStatusToast(t('capsuleFoundTitle'), `${foundMsg} · ${backupMsg}`);
+    } else {
+      this.hud.showMicStatusToast(t('capsuleFoundTitle'), foundMsg);
+    }
   }
 
   resetCurrentStars() {
@@ -1436,6 +1493,7 @@ class GameApp {
     if (starRes.starAwarded) {
       if (activeClassData) {
         activeClassData.totalStars = (activeClassData.totalStars || 0) + 1;
+        this.maybeAwardCapsule(activeClassData);
       }
       this.saveClassStars();
       this.deliverStarFeedback();

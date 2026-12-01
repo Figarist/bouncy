@@ -3504,3 +3504,105 @@ body.light-room .big-timer-digits {
 .teacher-guide-links a:hover {
   background: var(--btn-hover);
 }
+
+/* WP5 Capsule Shelf & Print Certificate */
+.capsule-shelf-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+
+.capsule-shelf-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+}
+
+.capsule-shelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.capsule-shelf-close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.capsule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+}
+
+.capsule-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+}
+
+.capsule-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.capsule-code-row input {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.capsule-code-row button,
+.capsule-certificate button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media print {
+  body > *:not(#capsule-shelf-modal) {
+    display: none !important;
+  }
+  .capsule-shelf-modal {
+    position: static;
+    background: none;
+  }
+  .capsule-grid,
+  .capsule-code-row,
+  .capsule-shelf-close,
+  .capsule-certificate button {
+    display: none !important;
+  }
+}

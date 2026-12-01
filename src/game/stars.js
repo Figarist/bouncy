@@ -20,6 +20,7 @@ export class StarManager {
     this.goldenComboSeconds = options.goldenComboSeconds ?? 120;
     this.stars = options.initialStars ?? 0;
     this.goal = options.goal ?? 20;
+    this.drainOnRed = options.drainOnRed ?? true;
 
     this.currentStarProgressSeconds = 0;
     this.continuousGreenSeconds = 0;
@@ -62,9 +63,11 @@ export class StarManager {
     } else if (zone === 'yellow') {
       // Yellow zone pauses star progress, but doesn't instantly wipe combo
     } else if (zone === 'red') {
-      // Red penalty: soft penalty. Resets current partial star progress and resets combo.
-      // Already earned stars are NEVER lost!
-      this.currentStarProgressSeconds = 0;
+      // Red penalty: drains partial star progress when drainOnRed is enabled (default),
+      // or resets partial progress to 0 when disabled. Already earned stars are NEVER lost!
+      this.currentStarProgressSeconds = this.drainOnRed
+        ? Math.max(0, this.currentStarProgressSeconds - dtSeconds * 2)
+        : 0;
       this.continuousGreenSeconds = 0;
       this.isGoldenCombo = false;
     }
