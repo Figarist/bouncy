@@ -3,9 +3,10 @@ import { iconPlay, iconCalibrate, iconFullscreen, iconStar } from './icons.js';
 import { renderLangDropdown, bindLangDropdown } from './lang-dropdown.js';
 
 export class IntroOverlay {
-  constructor(onStart, onLanguageChange = null) {
+  constructor(onStart, onLanguageChange = null, onDemo = null) {
     this.onStart = onStart;
     this.onLanguageChange = onLanguageChange;
+    this.onDemo = onDemo;
     this.langAbort = null;
     this.overlay = document.createElement('div');
     this.overlay.className = 'intro-overlay';
@@ -103,6 +104,12 @@ export class IntroOverlay {
         <button class="intro-start-btn" id="btn-start-game">
           ${iconPlay()} <span>${t('startBtn')}</span>
         </button>
+        <button class="intro-demo-btn" id="btn-start-demo" type="button">
+          <span>${t('tryWithoutMic')}</span>
+        </button>
+        <button class="intro-guide-btn" id="btn-open-guide" type="button">
+          <span>${t('guideOpenBtn')}</span>
+        </button>
 
         <div class="intro-hints">
           <div class="hint-item">
@@ -128,6 +135,21 @@ export class IntroOverlay {
     btn.addEventListener('click', () => {
       this.hide();
       if (this.onStart) this.onStart();
+    });
+
+    const demoBtn = this.overlay.querySelector('#btn-start-demo');
+    demoBtn.addEventListener('click', () => {
+      this.hide();
+      if (this.onDemo) this.onDemo();
+    });
+
+    const guideBtn = this.overlay.querySelector('#btn-open-guide');
+    guideBtn?.addEventListener('click', () => {
+      const guide = document.getElementById('teacher-guide');
+      if (guide) {
+        guide.classList.add('is-open');
+        document.getElementById('btn-close-guide')?.focus?.();
+      }
     });
   }
 

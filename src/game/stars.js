@@ -3,6 +3,10 @@
  * Rewarding quietness without unfairly punishing already-earned achievements.
  */
 
+export function shouldAwardRewards(rewardsEnabled, isDemoMode = false) {
+  return Boolean(rewardsEnabled) && !isDemoMode;
+}
+
 export class StarManager {
   /**
    * @param {object} options

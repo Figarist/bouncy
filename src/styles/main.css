@@ -3230,3 +3230,277 @@ body.light-room .big-timer-digits {
   background: var(--glass-pill-active);
   color: var(--on-pill-active);
 }
+
+
+/* Teacher Demo Bar & Intro Demo Button */
+.intro-demo-btn,
+.intro-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  margin-top: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.intro-demo-btn:hover,
+.intro-guide-btn:hover {
+  background: var(--btn-hover);
+}
+
+.demo-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--star);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.demo-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.demo-preset-btn,
+.demo-exit-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo-preset-btn:hover,
+.demo-exit-btn:hover {
+  background: var(--btn-hover);
+}
+
+.demo-slider {
+  min-width: 140px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* Document PiP Mini-Meter */
+.pip-body {
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+.pip-mini-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pip-zone-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--zone-green);
+  flex-shrink: 0;
+}
+
+.pip-mini-meter[data-zone="yellow"] .pip-zone-dot {
+  background: var(--zone-yellow);
+}
+
+.pip-mini-meter[data-zone="red"] .pip-zone-dot {
+  background: var(--zone-red);
+}
+
+.pip-jar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pip-star-icon {
+  display: inline-flex;
+  color: var(--star);
+}
+
+.pip-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.pip-progress-fill {
+  height: 100%;
+  background: var(--star);
+  transition: width 0.2s linear;
+}
+
+/* Mobile 375px readiness */
+@media (max-width: 480px) {
+  .teacher-panel {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    right: 8px !important;
+    left: 8px !important;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .teacher-panel .list-row,
+  .teacher-panel button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .intro-card {
+    max-width: calc(100vw - 24px);
+    padding: 20px 16px;
+  }
+}
+
+/* Open Teacher Guide Drawer (crawlable in DOM, opens on demand) */
+.teacher-guide {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 24px 16px 56px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.teacher-guide.is-open {
+  display: block;
+}
+
+.teacher-guide-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.teacher-guide-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.teacher-guide h2 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.teacher-guide-close {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.teacher-guide-close:hover {
+  background: var(--btn-hover);
+}
+
+.teacher-guide h3 {
+  font-size: 19px;
+  margin: 24px 0 8px;
+}
+
+.teacher-guide-steps {
+  padding-left: 0;
+  list-style: none;
+  margin: 0 0 16px;
+}
+
+.teacher-guide-steps li {
+  margin-bottom: 6px;
+}
+
+.teacher-guide-faq dt {
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.teacher-guide-faq dd {
+  margin: 4px 0 0;
+}
+
+.teacher-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.teacher-guide-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.teacher-guide-links a:hover {
+  background: var(--btn-hover);
+}

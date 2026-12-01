@@ -4,7 +4,7 @@ import { evaluateLevel } from './audio/meter.js';
 import { MicrophoneInput } from './audio/mic.js';
 import { sfx } from './audio/sfx.js';
 import { ZoneStateMachine } from './game/zones.js';
-import { StarManager } from './game/stars.js';
+import { StarManager, shouldAwardRewards } from './game/stars.js';
 import { SessionManager } from './game/session.js';
 import {
   StorageManager,
@@ -187,8 +187,13 @@ class GameApp {
       }
     };
 
-    // Debug Simulator (?debug)
+    // Debug Simulator (?debug) & Teacher Demo
     this.simulatedDb = null;
+    this.demoMode = false;
+    this.lessonStarted = false;
+    this.demoBar = null;
+    this.pipWindow = null;
+    this.pipElements = null;
     this.checkDebugMode();
 
     // Bindings
@@ -197,6 +202,19 @@ class GameApp {
     this.initHotkeys();
     this.initCursorHide();
     this.initVisibilityHandling();
+    document.getElementById('btn-close-guide')?.addEventListener('click', () => {
+      document.getElementById('teacher-guide')?.classList.remove('is-open');
+      this._guideOpener?.focus?.();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const guide = document.getElementById('teacher-guide');
+        if (guide?.classList.contains('is-open')) {
+          guide.classList.remove('is-open');
+          this._guideOpener?.focus?.();
+        }
+      }
+    });
 
     // Start with Intro
     this.intro = new IntroOverlay(
@@ -204,7 +222,11 @@ class GameApp {
         this.intro = null;
         this.startLesson();
       },
-      (lang) => this.applyLanguage(lang)
+      (lang) => this.applyLanguage(lang),
+      () => {
+        this.intro = null;
+        this.startDemo();
+      }
     );
 
     // Start animation loop
@@ -213,6 +235,14 @@ class GameApp {
 
   syncSeoLanguage(lang) {
     document.documentElement.lang = lang;
+    document.querySelectorAll('#teacher-guide [data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('#teacher-guide [data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key));
+    });
     document.title = t('docTitle');
     const ogLocales = { uk: 'uk_UA', en: 'en_US', pl: 'pl_PL', ru: 'ru_RU', ko: 'ko_KR' };
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('docDescription'));
@@ -527,6 +557,12 @@ class GameApp {
       onFullscreen: () => {
         this.toggleFullscreen();
       },
+      onToggleFloat: () => {
+        this.toggleFloatPip();
+      },
+      onToggleDemo: () => {
+        this.toggleDemoMode();
+      },
     };
   }
 
@@ -647,6 +683,7 @@ class GameApp {
   }
 
   awardStarWithFlight() {
+    if (this.demoMode) return;
     this.stars.awardManualStar();
     const cData = this.state.classes[this.state.activeClass];
     if (cData) {
@@ -703,6 +740,7 @@ class GameApp {
   }
 
   async startLesson() {
+    this.lessonStarted = true;
     this.onResize();
 
     const ok = await this.mic.start(this.state.settings.micDeviceId);
@@ -779,6 +817,163 @@ class GameApp {
       document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
       document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  startDemo() {
+    this.demoMode = true;
+    this.simulatedDb = -60;
+    this.zones.reset();
+    this.renderDemoBar();
+    this.bgTicker?.postMessage({ type: 'start' });
+  }
+
+  toggleDemoMode() {
+    if (this.demoMode) {
+      this.exitDemoMode();
+    } else {
+      this.startDemo();
+    }
+  }
+
+  exitDemoMode() {
+    this.demoMode = false;
+    this.simulatedDb = null;
+    this.demoBar?.remove();
+    this.demoBar = null;
+    this.zones.reset();
+    if (!this.lessonStarted) {
+      this.startLesson();
+    } else if (!this.mic.isListening) {
+      this.toggleMicrophone();
+    }
+  }
+
+  renderDemoBar() {
+    if (this.demoBar) {
+      this.demoBar.remove();
+    }
+    const bar = document.createElement('div');
+    bar.className = 'demo-bar';
+    bar.innerHTML = `
+      <span class="demo-badge">${t('demoBadge')}</span>
+      <div class="demo-presets">
+        <button type="button" class="demo-preset-btn" data-db="-70">${t('demoQuiet')}</button>
+        <button type="button" class="demo-preset-btn" data-db="-42">${t('demoWhisper')}</button>
+        <button type="button" class="demo-preset-btn" data-db="-25">${t('demoNoisy')}</button>
+      </div>
+      <input type="range" class="demo-slider" min="-80" max="-10" step="1" value="${this.simulatedDb ?? -60}" aria-label="${t('demoBadge')}">
+      <button type="button" class="demo-exit-btn">${t('demoExit')}</button>
+    `;
+    document.body.appendChild(bar);
+    this.demoBar = bar;
+
+    const slider = bar.querySelector('.demo-slider');
+    const setDb = (val) => {
+      this.simulatedDb = val;
+      slider.value = val;
+    };
+
+    bar.querySelectorAll('.demo-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setDb(parseFloat(btn.dataset.db));
+      });
+    });
+
+    slider.addEventListener('input', () => {
+      setDb(parseFloat(slider.value));
+    });
+
+    bar.querySelector('.demo-exit-btn').addEventListener('click', () => {
+      this.exitDemoMode();
+    });
+  }
+
+  async toggleFloatPip() {
+    if (!('documentPictureInPicture' in window)) return;
+    if (this.pipWindow) {
+      this.pipWindow.close();
+      this.pipWindow = null;
+      this.pipElements = null;
+      return;
+    }
+
+    try {
+      const pipWin = await window.documentPictureInPicture.requestWindow({
+        width: 280,
+        height: 148,
+      });
+      this.pipWindow = pipWin;
+
+      // Copy styles from main document
+      [...document.styleSheets].forEach((sheet) => {
+        try {
+          const cssRules = [...sheet.cssRules].map((r) => r.cssText).join('');
+          const style = pipWin.document.createElement('style');
+          style.textContent = cssRules;
+          pipWin.document.head.appendChild(style);
+        } catch {
+          // Ignore cross-origin stylesheets
+        }
+      });
+
+      if (document.body.classList.contains('light-room')) {
+        pipWin.document.body.classList.add('light-room');
+      }
+      pipWin.document.body.classList.add('pip-body');
+
+      pipWin.document.body.innerHTML = `
+        <div class="pip-mini-meter" data-zone="green">
+          <div class="pip-row">
+            <span class="pip-zone-dot"></span>
+            <span class="pip-zone-label">${t('floatZoneGreen')}</span>
+            <span class="pip-jar">
+              <span class="pip-star-icon"></span>
+              <span class="pip-jar-text">${this.stars.stars}/${this.stars.goal}</span>
+            </span>
+          </div>
+          <div class="pip-progress-track">
+            <div class="pip-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      `;
+
+      const starIconEl = pipWin.document.querySelector('.pip-star-icon');
+      if (starIconEl) {
+        starIconEl.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+      }
+
+      this.pipElements = {
+        root: pipWin.document.querySelector('.pip-mini-meter'),
+        label: pipWin.document.querySelector('.pip-zone-label'),
+        jarText: pipWin.document.querySelector('.pip-jar-text'),
+        progressFill: pipWin.document.querySelector('.pip-progress-fill'),
+      };
+
+      pipWin.addEventListener('pagehide', () => {
+        this.pipWindow = null;
+        this.pipElements = null;
+      });
+    } catch {
+      this.pipWindow = null;
+      this.pipElements = null;
+    }
+  }
+
+  updateFloatPip(currentZone, starRes) {
+    if (!this.pipWindow || !this.pipElements) return;
+    const { root, label, jarText, progressFill } = this.pipElements;
+    if (root) root.dataset.zone = currentZone;
+    if (label) {
+      const key = currentZone === 'red' ? 'floatZoneRed' : currentZone === 'yellow' ? 'floatZoneYellow' : 'floatZoneGreen';
+      label.textContent = t(key);
+    }
+    if (jarText) {
+      jarText.textContent = `${this.stars.stars}/${this.stars.goal}`;
+    }
+    if (progressFill) {
+      const pct = Math.max(0, Math.min(100, Math.round((starRes?.progress || 0) * 100)));
+      progressFill.style.width = `${pct}%`;
     }
   }
 
@@ -1236,7 +1431,8 @@ class GameApp {
     }
 
     // Star Rewards Update
-    const starRes = this.stars.update(currentZone, isBusyEngine ? 0 : safeDtSec, modeConfig.rewardsEnabled);
+    const rewardsEnabled = shouldAwardRewards(modeConfig.rewardsEnabled, this.demoMode);
+    const starRes = this.stars.update(currentZone, isBusyEngine ? 0 : safeDtSec, rewardsEnabled);
     if (starRes.starAwarded) {
       if (activeClassData) {
         activeClassData.totalStars = (activeClassData.totalStars || 0) + 1;
@@ -1262,6 +1458,7 @@ class GameApp {
     if (document.hidden) {
       this.updateTabIndicator();
     }
+    this.updateFloatPip(currentZone, starRes);
   }
 
   loop(now) {
