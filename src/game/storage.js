@@ -189,6 +189,7 @@ const DEFAULT_STATE = {
     alertRepeatSec: 8,
     volume: 0.85,
     lightRoom: false,
+    drainOnRed: true,
     lang: 'uk',
     ambientBaselineDb: -55,
     micDeviceId: '',
@@ -263,7 +264,21 @@ function normalizeClassRecord(v, index) {
           .slice(0, MAX_PRIZE_HISTORY)
       : [],
     alertSound: normalizeSoundId(r.alertSound),
+    capsulesGranted: r.capsulesGranted !== undefined ? count(r.capsulesGranted) : Math.floor(Math.max(count(r.totalStars), stars) / 3),
+    collection: normalizeCollection(r.collection),
   });
+}
+
+function normalizeCollection(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    if (Number.isInteger(id) && id > 0 && id < 32 && Number.isFinite(v)) {
+      out[id] = (v >>> 0);
+    }
+  }
+  return out;
 }
 
 /** Shared cleanup for saved state, snapshots and imported backups. Returns null without classes. */

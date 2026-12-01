@@ -19,8 +19,8 @@ describe('StarManager rewards & soft penalty', () => {
     expect(res.progress).toBeCloseTo(0, 0.01);
   });
 
-  it('red zone resets partial progress but NEVER decrements earned stars', () => {
-    const sm = new StarManager({ secondsPerStar: 30, initialStars: 5 });
+  it('red zone resets partial progress when drainOnRed is false but NEVER decrements earned stars', () => {
+    const sm = new StarManager({ secondsPerStar: 30, initialStars: 5, drainOnRed: false });
     // Accrue 20s of partial progress
     sm.update('green', 20);
     expect(sm.stars).toBe(5);

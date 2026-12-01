@@ -174,6 +174,23 @@ export class TeacherPanel {
             <input type="checkbox" class="switch" id="check-light-room" ${s.lightRoom ? 'checked' : ''}>
           </label>
 
+          <label class="list-row">
+            <span class="list-row-icon">${iconSliders()}</span>
+            <span class="list-row-text">
+              <span class="list-row-title">${escapeHtml(t('rowDrainOnRedTitle'))}</span>
+              <span class="list-row-value">${escapeHtml(t('rowDrainOnRedSub'))}</span>
+            </span>
+            <input type="checkbox" class="switch" id="check-drain-red" ${s.drainOnRed !== false ? 'checked' : ''}>
+          </label>
+
+          <button class="list-row" id="btn-capsule-shelf">
+            <span class="list-row-icon">${iconPalette()}</span>
+            <span class="list-row-text">
+              <span class="list-row-title">${escapeHtml(t('capsuleShelfBtn'))}</span>
+              <span class="list-row-value">24</span>
+            </span>
+          </button>
+
           <button class="list-row" id="btn-fullscreen">
             <span class="list-row-icon">${iconFullscreen()}</span>
             <span class="list-row-text">
@@ -348,6 +365,12 @@ export class TeacherPanel {
         guide.classList.add('is-open');
         document.getElementById('btn-close-guide')?.focus?.();
       }
+    });
+    this.panel.querySelector('#btn-capsule-shelf')?.addEventListener('click', (e) => {
+      this.callbacks.onOpenShelf?.(e.currentTarget);
+    });
+    this.panel.querySelector('#check-drain-red')?.addEventListener('change', (e) => {
+      this.callbacks.onDrainOnRed?.(e.target.checked);
     });
   }
 
