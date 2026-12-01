@@ -204,5 +204,41 @@
       </main>
     </noscript>
     <script type="module" src="./src/main.js"></script>
+  <section id="teacher-guide" class="teacher-guide" aria-labelledby="guide-heading">
+    <div class="teacher-guide-inner">
+      <div class="teacher-guide-header">
+        <h2 id="guide-heading" data-i18n="guideHeading">Шумомір для класу та звуковий світлофор</h2>
+        <button type="button" id="btn-close-guide" class="teacher-guide-close" data-i18n="guideCloseBtn">Закрити</button>
+      </div>
+      <p data-i18n="guideIntro">Безкоштовний онлайн-шумомір для вчителів початкової та середньої школи. Показує рівень шуму на інтерактивній дошці або проєкторі у вигляді живих персонажів і збирає зірки за тишу.</p>
+
+      <h3 data-i18n="guideStepsTitle">Як почати за 3 кроки</h3>
+      <ol class="teacher-guide-steps">
+        <li data-i18n="guideStep1">1. Відкрийте на дошці чи проєкторі або натисніть «Спробувати без мікрофона».</li>
+        <li data-i18n="guideStep2">2. Натисніть «Запам’ятати тишу», щоб підлаштувати чутливість під ваш кабінет.</li>
+        <li data-i18n="guideStep3">3. Увімкніть повний екран або «Поверх слайдів», щоб тримати індикатор над презентацією.</li>
+      </ol>
+
+      <h3 data-i18n="guideTrustTitle">Безпечно для класу</h3>
+      <p data-i18n="guideTrustBody">Жодної аналітики чи трекерів. Звук обробляється лише у вашому браузері й нікуди не передається. Без реєстрації та акаунтів. Працює офлайн після першого завантаження.</p>
+      <p class="teacher-guide-note" data-i18n="guideLinkNote">Порада для сайту школи чи блогу: додавайте інструмент як звичайне посилання, а не через iframe — так коректно працюють дозвіл мікрофона та вікно поверх слайдів.</p>
+
+      <h3 data-i18n="guideFaqTitle">Часті запитання</h3>
+      <dl class="teacher-guide-faq">
+        <dt data-i18n="guideFaq1Q">Чи записує шумомір голос учнів?</dt>
+        <dd data-i18n="guideFaq1A">Ні. Аудіо аналізується локально в реальному часі і ніколи не зберігається та не надсилається на сервер.</dd>
+        <dt data-i18n="guideFaq2Q">Чи можна перевірити без мікрофона?</dt>
+        <dd data-i18n="guideFaq2A">Так, кнопка «Спробувати без мікрофона» відкриває режим демо з повзунком без нарахування зірок.</dd>
+      </dl>
+
+      <h3 data-i18n="guideLinksTitle">Інші інструменти для вчителів</h3>
+      <nav class="teacher-guide-links" data-i18n-aria="guideLinksTitle" aria-label="Інші інструменти для вчителів">
+        <a href="https://sivochka.com/education/" data-i18n="guideLinkEducation">Усі інструменти для вчителів</a>
+        <a href="https://sivochka.com/lego-catalog/">LEGO WeDo 2.0</a>
+        <a href="https://sivochka.com/3d-club-studio/">3D Club Studio</a>
+        <a href="https://sivochka.com/pyScratch/">pyScratch</a>
+      </nav>
+    </div>
+  </section>
   </body>
 </html>

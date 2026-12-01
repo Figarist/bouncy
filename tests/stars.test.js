@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { StarManager } from '../src/game/stars.js';
+import { StarManager, shouldAwardRewards } from '../src/game/stars.js';
 
 describe('StarManager rewards & soft penalty', () => {
   it('awards star after secondsPerStar of continuous green', () => {
@@ -44,5 +44,17 @@ describe('StarManager rewards & soft penalty', () => {
     // Red breaks combo
     sm.update('red', 1);
     expect(sm.isGoldenCombo).toBe(false);
+  });
+
+  it('never awards stars in demo mode even after full green interval', () => {
+    expect(shouldAwardRewards(true, true)).toBe(false);
+    expect(shouldAwardRewards(false, true)).toBe(false);
+    expect(shouldAwardRewards(true, false)).toBe(true);
+
+    const sm = new StarManager({ secondsPerStar: 30, initialStars: 4 });
+    const res = sm.update('green', 60, shouldAwardRewards(true, true));
+    expect(res.starAwarded).toBe(false);
+    expect(sm.stars).toBe(4);
+    expect(res.progress).toBe(0);
   });
 });

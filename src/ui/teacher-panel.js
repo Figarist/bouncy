@@ -182,6 +182,32 @@ export class TeacherPanel {
             </span>
           </button>
 
+          ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `
+          <button class="list-row" id="btn-float-pip">
+            <span class="list-row-icon">${iconLaptop()}</span>
+            <span class="list-row-text">
+              <span class="list-row-title">${escapeHtml(t('floatBtn'))}</span>
+              <span class="list-row-value">${escapeHtml(t('floatTitle'))}</span>
+            </span>
+          </button>
+          ` : ''}
+
+          <button class="list-row" id="btn-demo-mode">
+            <span class="list-row-icon">${iconSliders()}</span>
+            <span class="list-row-text">
+              <span class="list-row-title">${escapeHtml(t('demoModeToggle'))}</span>
+              <span class="list-row-value">${escapeHtml(t('demoBadge'))}</span>
+            </span>
+          </button>
+
+          <button class="list-row" id="btn-panel-guide">
+            <span class="list-row-icon">${iconHelp()}</span>
+            <span class="list-row-text">
+              <span class="list-row-title">${escapeHtml(t('guideOpenBtn'))}</span>
+              <span class="list-row-value">${escapeHtml(t('guideHeading'))}</span>
+            </span>
+          </button>
+
           <button class="list-row" id="row-help">
             <span class="list-row-icon">${iconHelp()}</span>
             <span class="list-row-text">
@@ -314,6 +340,15 @@ export class TeacherPanel {
       this.callbacks.onLightRoom(e.target.checked);
     });
     this.panel.querySelector('#btn-fullscreen').addEventListener('click', () => this.callbacks.onFullscreen());
+    this.panel.querySelector('#btn-float-pip')?.addEventListener('click', () => this.callbacks.onToggleFloat?.());
+    this.panel.querySelector('#btn-demo-mode')?.addEventListener('click', () => this.callbacks.onToggleDemo?.());
+    this.panel.querySelector('#btn-panel-guide')?.addEventListener('click', () => {
+      const guide = document.getElementById('teacher-guide');
+      if (guide) {
+        guide.classList.add('is-open');
+        document.getElementById('btn-close-guide')?.focus?.();
+      }
+    });
   }
 
   // ---------------------------------------------------------------------------
