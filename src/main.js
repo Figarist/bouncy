@@ -42,6 +42,7 @@ import { iconLab, iconStar } from './ui/icons.js';
 import { initServiceWorker } from './ui/update-notice.js';
 import { TabIndicator } from './ui/tab-indicator.js';
 import { setLanguage, t, SUPPORTED_LANGS } from './ui/i18n.js';
+import { getPathLocale, resolveLocaleRedirect } from './game/locale-nav.js';
 import {
   BackgroundWatchdog,
   BackgroundTicker,
@@ -50,14 +51,25 @@ import {
 
 class GameApp {
   constructor() {
+    const redirectUrl = resolveLocaleRedirect({
+      pathname: window.location.pathname,
+      search: window.location.search,
+      hash: window.location.hash,
+      supportedLangs: SUPPORTED_LANGS,
+    });
+    if (redirectUrl) {
+      window.location.replace(redirectUrl);
+      return;
+    }
+
     this.canvas = document.getElementById('game-canvas');
     const hasSavedState = (() => {
       try { return !!localStorage.getItem('tyhyi-klas:v1'); } catch { return false; }
     })();
     this.state = StorageManager.load();
 
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    let activeLang = SUPPORTED_LANGS.includes(urlLang) ? urlLang : null;
+    const pathLang = getPathLocale(window.location.pathname);
+    let activeLang = pathLang;
     if (!activeLang && !hasSavedState) {
       const isBot = navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse|headless|bingpreview|yandex|baidu|duckduckbot|applebot|semrush|ahrefs/i.test(navigator.userAgent || '');
       if (!isBot) {
@@ -76,12 +88,6 @@ class GameApp {
     if (!activeLang) activeLang = this.state.settings.lang || 'uk';
     this.state.settings.lang = activeLang;
     setLanguage(activeLang);
-    // Keep canonical/og:url self-consistent with the sitemap for explicit ?lang= variants
-    if (urlLang === 'en' || urlLang === 'pl' || urlLang === 'ru' || urlLang === 'ko') {
-      const variant = `https://sivochka.com/bouncy/?lang=${urlLang}`;
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', variant);
-      document.querySelector('meta[property="og:url"]')?.setAttribute('content', variant);
-    }
     this.syncSeoLanguage(activeLang);
 
     // Core engines

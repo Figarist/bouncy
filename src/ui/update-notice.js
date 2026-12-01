@@ -22,7 +22,9 @@ export function initServiceWorker() {
   });
 
   const register = () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((registration) => {
+    const swUrl = new URL('../sw.js', import.meta.url);
+    const swScope = new URL('../', import.meta.url).pathname;
+    navigator.serviceWorker.register(swUrl.href, { scope: swScope }).then((registration) => {
       // A classroom tab can stay open all day: look for a new deploy now and then
       const check = () => registration.update().catch(() => {});
       setInterval(check, UPDATE_CHECK_MS);
