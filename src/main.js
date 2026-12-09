@@ -40,6 +40,7 @@ import { SetupWizard } from './ui/setup-wizard.js';
 import { IntroOverlay } from './ui/intro.js';
 import { iconLab, iconStar } from './ui/icons.js';
 import { initServiceWorker } from './ui/update-notice.js';
+import { initSnow } from './ui/snow.js';
 import { TabIndicator } from './ui/tab-indicator.js';
 import { setLanguage, t, SUPPORTED_LANGS } from './ui/i18n.js';
 import { getPathLocale, resolveLocaleRedirect } from './game/locale-nav.js';
@@ -1643,4 +1644,5 @@ initServiceWorker();
 
 window.addEventListener('DOMContentLoaded', () => {
   new GameApp();
+  initSnow();
 });
