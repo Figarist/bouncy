@@ -3616,3 +3616,45 @@ body.light-room .big-timer-digits {
   color: var(--ink);
   border-bottom: 2px solid var(--class-color, var(--accent));
 }
+
+/* Seasonal falling snow (src/ui/snow.js): decorative, never intercepts input */
+.snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 800;
+}
+
+.snow-flake {
+  position: absolute;
+  top: -30px;
+  color: var(--ink);
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform;
+  animation: snow-fall linear infinite;
+}
+
+.snow.is-paused .snow-flake {
+  animation-play-state: paused;
+}
+
+body.light-room .snow-flake,
+[data-theme="light"] .snow-flake {
+  color: var(--border-focus);
+}
+
+@keyframes snow-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(var(--sway, 20px), 27vh, 0); }
+  50% { transform: translate3d(0, 54vh, 0); }
+  75% { transform: translate3d(calc(var(--sway, 20px) * -1), 81vh, 0); }
+  100% { transform: translate3d(0, 112vh, 0); }
+}
+
+@media print {
+  .snow {
+    display: none !important;
+  }
+}
