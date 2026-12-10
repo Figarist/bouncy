@@ -45,3 +45,31 @@ export function resolveLocaleRedirect({ pathname, search, hash = '', supportedLa
   const nextSearch = params.toString();
   return `${targetPath}${nextSearch ? `?${nextSearch}` : ''}${hash || ''}`;
 }
+
+/**
+ * Resolves the initial UI locale for the app.
+ * - Already on a locale path (`/en/`, `/pl/`, `/ru/`, `/ko/`) -> returns that locale (loop-proof).
+ * - Returning visitor (`hasSavedState`) -> returns `null` so saved `settings.lang` is used.
+ * - Bot/crawler on root -> returns `'uk'` so canonical root stays Ukrainian.
+ * - First-time real visitor on root -> first matching browser language in `supportedLangs`, or `'en'`.
+ * @param {{ pathname: string, hasSavedState?: boolean, isBot?: boolean, languages?: readonly string[], supportedLangs: readonly string[] }} opts
+ * @returns {string | null}
+ */
+export function resolveInitialLocale({
+  pathname,
+  hasSavedState = false,
+  isBot = false,
+  languages = [],
+  supportedLangs = [],
+} = {}) {
+  const pathLang = getPathLocale(pathname);
+  if (pathLang) return pathLang;
+  if (hasSavedState) return null;
+  if (isBot) return 'uk';
+
+  for (const lang of languages || []) {
+    const base = String(lang || '').toLowerCase().split('-')[0];
+    if (supportedLangs.includes(base)) return base;
+  }
+  return 'en';
+}

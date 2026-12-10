@@ -43,7 +43,7 @@ import { initServiceWorker } from './ui/update-notice.js';
 import { initSnow } from './ui/snow.js';
 import { TabIndicator } from './ui/tab-indicator.js';
 import { setLanguage, t, SUPPORTED_LANGS } from './ui/i18n.js';
-import { getPathLocale, resolveLocaleRedirect } from './game/locale-nav.js';
+import { resolveInitialLocale, resolveLocaleRedirect } from './game/locale-nav.js';
 import {
   BackgroundWatchdog,
   BackgroundTicker,
@@ -67,25 +67,19 @@ class GameApp {
     const hasSavedState = (() => {
       try { return !!localStorage.getItem('tyhyi-klas:v1'); } catch { return false; }
     })();
+    const isBot = navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse|headless|bingpreview|yandex|baidu|duckduckbot|applebot|semrush|ahrefs/i.test(navigator.userAgent || '');
+    const browserLangs = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage || ''];
+    let activeLang = resolveInitialLocale({
+      pathname: window.location.pathname,
+      hasSavedState,
+      isBot,
+      languages: browserLangs,
+      supportedLangs: SUPPORTED_LANGS,
+    });
+    if (activeLang) setLanguage(activeLang);
     this.state = StorageManager.load();
-
-    const pathLang = getPathLocale(window.location.pathname);
-    let activeLang = pathLang;
-    if (!activeLang && !hasSavedState) {
-      const isBot = navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|lighthouse|headless|bingpreview|yandex|baidu|duckduckbot|applebot|semrush|ahrefs/i.test(navigator.userAgent || '');
-      if (!isBot) {
-        const langs = (navigator.languages && navigator.languages.length)
-          ? navigator.languages
-          : [navigator.language || navigator.userLanguage || 'uk'];
-        for (const l of langs) {
-          const base = String(l || '').toLowerCase().split('-')[0];
-          if (SUPPORTED_LANGS.includes(base)) {
-            activeLang = base;
-            break;
-          }
-        }
-      }
-    }
     if (!activeLang) activeLang = this.state.settings.lang || 'uk';
     this.state.settings.lang = activeLang;
     setLanguage(activeLang);

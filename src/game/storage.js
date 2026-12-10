@@ -6,7 +6,7 @@ import {
   getAllCustomSounds,
   putCustomSoundRecord,
 } from '../audio/sound-library.js';
-import { t } from '../ui/i18n.js';
+import { getLanguage, t } from '../ui/i18n.js';
 
 const STORAGE_KEY = 'tyhyi-klas:v1';
 const SNAPSHOTS_KEY = 'tyhyi-klas:snapshots';
@@ -303,10 +303,30 @@ export function normalizeState(raw) {
 export class StorageManager {
   static load() {
     const freshDefault = () => {
-      const copy = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      if (copy.classes['4-Б']) copy.classes['4-Б'].reward = t('defaultReward');
-      if (copy.classes['3-А']) copy.classes['3-А'].reward = t('defaultRewardBoardGame');
-      return copy;
+      const primary = t('defaultClassPrimary');
+      const secondary = t('defaultClassSecondary');
+      return {
+        activeClass: primary,
+        classOrder: [primary, secondary],
+        classes: {
+          [primary]: createClassRecord({
+            stars: 0,
+            goal: 20,
+            reward: t('defaultReward'),
+            color: CLASS_COLORS[0],
+          }),
+          [secondary]: createClassRecord({
+            stars: 0,
+            goal: 20,
+            reward: t('defaultRewardBoardGame'),
+            color: CLASS_COLORS[1],
+          }),
+        },
+        settings: {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE.settings)),
+          lang: getLanguage(),
+        },
+      };
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

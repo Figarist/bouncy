@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import {
   getPathLocale,
   getAppBasePath,
+  resolveInitialLocale,
   resolveLocaleRedirect,
   PATH_LOCALES,
 } from '../src/game/locale-nav.js';
@@ -100,5 +101,63 @@ describe('locale-nav', () => {
       expect(html).toContain(translations[lang].faqHeading.replaceAll('&', '&amp;'));
       expect(html).toContain(translations[lang].guideHeading.replaceAll('&', '&amp;'));
     }
+  });
+
+  it('resolves initial locale with en fallback for unsupported browser languages and bot-safe uk root', () => {
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: false,
+      isBot: false,
+      languages: ['it-IT', 'fr-FR'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('en');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: false,
+      isBot: false,
+      languages: [],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('en');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: false,
+      isBot: false,
+      languages: ['uk-UA', 'en-US'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('uk');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: false,
+      isBot: false,
+      languages: ['pl-PL'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('pl');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: false,
+      isBot: true,
+      languages: ['it-IT'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('uk');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/ko/',
+      hasSavedState: false,
+      isBot: false,
+      languages: ['it-IT'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBe('ko');
+
+    expect(resolveInitialLocale({
+      pathname: '/bouncy/',
+      hasSavedState: true,
+      isBot: false,
+      languages: ['it-IT'],
+      supportedLangs: SUPPORTED_LANGS,
+    })).toBeNull();
   });
 });
