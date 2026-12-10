@@ -80,6 +80,8 @@ export const translations = {
     closeEsc: 'Закрити (Esc)',
     defaultReward: '5 хв мультика',
     defaultRewardBoardGame: 'Настільна гра',
+    defaultClassPrimary: '4-Б',
+    defaultClassSecondary: '3-А',
     rewardFallback: 'Нагорода',
 
     // Alerts & Mic Toast
@@ -501,6 +503,8 @@ export const translations = {
     closeEsc: 'Close (Esc)',
     defaultReward: '5 min cartoon',
     defaultRewardBoardGame: 'Board game',
+    defaultClassPrimary: '4-B',
+    defaultClassSecondary: '3-A',
     rewardFallback: 'Reward',
 
     shush: 'Shhhh!',
@@ -908,6 +912,8 @@ export const translations = {
     closeEsc: 'Zamknij (Esc)',
     defaultReward: '5 min bajki',
     defaultRewardBoardGame: 'Gra planszowa',
+    defaultClassPrimary: '4-B',
+    defaultClassSecondary: '3-A',
     rewardFallback: 'Nagroda',
 
     shush: 'Ciii!',
@@ -1315,6 +1321,8 @@ export const translations = {
     closeEsc: 'Закрыть (Esc)',
     defaultReward: '5 мин мультика',
     defaultRewardBoardGame: 'Настольная игра',
+    defaultClassPrimary: '4-Б',
+    defaultClassSecondary: '3-А',
     rewardFallback: 'Награда',
 
     shush: 'Тсссс!',
@@ -1722,6 +1730,8 @@ export const translations = {
     closeEsc: '닫기 (Esc)',
     defaultReward: '만화 5분 시청',
     defaultRewardBoardGame: '보드게임',
+    defaultClassPrimary: '4-B',
+    defaultClassSecondary: '3-A',
     rewardFallback: '보상',
 
     shush: '쉿!',

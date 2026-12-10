@@ -13,6 +13,7 @@ import {
   StorageManager,
   MAX_SNAPSHOTS,
 } from '../src/game/storage.js';
+import { getLanguage, setLanguage, SUPPORTED_LANGS, t } from '../src/ui/i18n.js';
 
 describe('renameClassRecord', () => {
   const classes = {
@@ -260,5 +261,29 @@ describe('StorageManager snapshots & backups', () => {
     const loaded = StorageManager.load();
     expect(loaded.settings.ballScale).toBe(2.0); // clamped to 2.0
     expect(loaded.settings.sidebarPos).toEqual({ x: 120, y: 341 });
+  });
+
+  it('initializes localized default class names and rewards for every supported locale', () => {
+    const prevLang = getLanguage();
+    try {
+      for (const lang of SUPPORTED_LANGS) {
+        localStorage.clear();
+        setLanguage(lang);
+        const state = StorageManager.load();
+        expect(state.settings.lang).toBe(lang);
+        expect(state.classOrder).toEqual([t('defaultClassPrimary'), t('defaultClassSecondary')]);
+        expect(state.activeClass).toBe(t('defaultClassPrimary'));
+        expect(state.classes[t('defaultClassPrimary')].reward).toBe(t('defaultReward'));
+        expect(state.classes[t('defaultClassSecondary')].reward).toBe(t('defaultRewardBoardGame'));
+        if (lang === 'en' || lang === 'pl' || lang === 'ko') {
+          expect(state.classOrder).toEqual(['4-B', '3-A']);
+        } else {
+          expect(state.classOrder).toEqual(['4-Б', '3-А']);
+        }
+      }
+    } finally {
+      setLanguage(prevLang);
+      localStorage.clear();
+    }
   });
 });
