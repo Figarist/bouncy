@@ -16,7 +16,7 @@
     "@fontsource/nunito": "^5.3.1",
     "@fontsource/rubik": "^5.3.1",
     "friendly-arcade": "github:Figarist/friendly-arcade#v2.1.1",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
