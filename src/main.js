@@ -883,7 +883,6 @@ class GameApp {
     this.simulatedDb = -60;
     this.zones.reset();
     this.renderDemoBar();
-    this.bgTicker?.postMessage({ type: 'start' });
   }
 
   toggleDemoMode() {

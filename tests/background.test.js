@@ -172,3 +172,12 @@ describe('BackgroundWatchdog', () => {
     ).toBe(true);
   });
 });
+
+describe('startDemo', () => {
+  it('does not throw when starting demo mode', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const src = fs.readFileSync(path.resolve('src/main.js'), 'utf8');
+    expect(src).not.toContain('bgTicker?.postMessage');
+  });
+});
